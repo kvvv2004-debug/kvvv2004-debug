@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitFood — Подбор питания</title>
+<style>
+    body {font-family: Arial, sans-serif; margin:0; padding:0; background:#fafafa;}
+    header {padding:40px; text-align:center; background:white;}
+    h1 {font-size:32px;}
+    .container {max-width:800px; margin:auto; padding:20px;}
+    .btn {display:inline-block; padding:12px 25px; background:#4CAF50; color:white; text-decoration:none; border-radius:8px;}
+    .block {background:white; padding:20px; margin:20px 0; border-radius:10px;}
+    input, select {width:100%; padding:10px; margin:10px 0; border-radius:6px; border:1px solid #ccc;}
+    #results {background:#e8ffe8; padding:20px; margin-top:20px; border-radius:10px; display:none;}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Умный подбор питания</h1>
+    <p>Рассчитай свои нормы БЖУ и получи персональный подбор продуктов</p>
+    <a href="#calc" class="btn">Рассчитать БЖУ</a>
+</header>
+
+<div class="container">
+
+    <div class="block" id="calc">
+        <h2>Калькулятор БЖУ</h2>
+
+        <label>Пол:</label>
+        <select id="gender">
+            <option value="male">Мужчина</option>
+            <option value="female">Женщина</option>
+        </select>
+
+        <label>Возраст:</label>
+        <input type="number" id="age">
+
+        <label>Вес (кг):</label>
+        <input type="number" id="weight">
+
+        <label>Рост (см):</label>
+        <input type="number" id="height">
+
+        <label>Цель:</label>
+        <select id="goal">
+            <option value="loss">Похудение</option>
+            <option value="keep">Поддержание</option>
+            <option value="gain">Набор массы</option>
+        </select>
+
+        <label>Активность:</label>
+        <select id="activity">
+            <option value="1.2">Минимальная</option>
+            <option value="1.375">Лёгкая</option>
+            <option value="1.55">Средняя</option>
+            <option value="1.725">Высокая</option>
+        </select>
+
+        <a class="btn" onclick="calculate()">Рассчитать</a>
+
+        <div id="results"></div>
+    </div>
+</div>
+
+<script>
+function calculate() {
+    const gender = document.getElementById("gender").value;
+    const age = +document.getElementById("age").value;
+    const weight = +document.getElementById("weight").value;
+    const height = +document.getElementById("height").value;
+    const goal = document.getElementById("goal").value;
+    const activity = +document.getElementById("activity").value;
+
+    let bmr;
+
+    if (gender === "male") {
+        bmr = 10 * weight + 6.25 * height - 5 * age + 5;
+    } else {
+        bmr = 10 * weight + 6.25 * height - 5 * age - 161;
+    }
+
+    let calories = bmr * activity;
+
+    if (goal === "loss") calories -= 300;
+    if (goal === "gain") calories += 300;
+
+    const protein = weight * 1.8;
+    const fat = weight * 0.8;
+    const carbs = (calories - (protein*4 + fat*9)) / 4;
+
+    document.getElementById("results").style.display = "block";
+    document.getElementById("results").innerHTML = `
+        <h3>Ваши нормы:</h3>
+        <p><b>Калории:</b> ${Math.round(calories)}</p>
+        <p><b>Белки:</b> ${Math.round(protein)} г</p>
+        <p><b>Жиры:</b> ${Math.round(fat)} г</p>
+        <p><b>Углеводы:</b> ${Math.round(carbs)} г</p>
+        <a href="#" class="btn">Получить подбор продуктов</a>
+    `;
+}
+</script>
+
+</body>
+</html>
